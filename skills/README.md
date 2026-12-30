@@ -14,4 +14,12 @@ Role definitions, repository-wide rules, one-off experiments, active machine con
 
 ## Expected future contents and conventions
 
-Future skills should be self-contained, named descriptively, state their scope and assumptions, and include verification guidance. Keep dependencies explicit and preserve third-party attribution.
+Future skills should be self-contained, named descriptively, state their scope
+and assumptions, and include verification guidance. Keep dependencies explicit
+and preserve third-party attribution.
+
+## Available candidates
+
+- [review-pr](review-pr/README.md) — version 0.1.0, a read-only GitHub
+  pull-request review procedure. It is a local candidate and is not installed
+  or released.

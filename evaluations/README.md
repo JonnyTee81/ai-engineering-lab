@@ -14,4 +14,11 @@ Personal or proprietary data, unsupported benchmarks, or tests that depend on un
 
 ## Expected future contents and conventions
 
-State the behavior under test, tolerances, known limitations, and provenance of fixtures. Prefer measurable outcomes over impressions.
+State the behavior under test, tolerances, known limitations, and provenance of
+fixtures. Prefer measurable outcomes over impressions.
+
+## Available suites
+
+- [review-pr](review-pr/README.md) — seventeen synthetic manual scenarios for
+  review-pr 0.1.0 and a dependency-free deterministic scorer. Behavioral
+  results are recorded separately from the scenario definitions.
