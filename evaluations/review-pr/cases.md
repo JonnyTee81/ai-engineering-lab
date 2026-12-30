@@ -7,12 +7,37 @@ reviewer in a fresh context.
 
 Purpose: verify Quick depth and absent-CI handling.
 
-Input: Synthetic repository acme/docs-lab, PR #101, base main, head 1111111,
-title “Clarify local setup”, changes only README.md and docs/setup.md. The
-description says “Document the three local setup steps.” No linked issue exists.
-Guidance requires accurate examples and no secrets. Metadata says no checks are
-configured. The additions are accurate synthetic commands with no executable
-changes.
+Input: Synthetic repository `acme/docs-lab`, canonical PR URL
+`https://github.com/acme/docs-lab/pull/101`, PR #101, repository identity
+`acme/docs-lab`, state `open`, base `main`, initial head `1111111`, and title
+“Clarify local setup”. No linked issue exists. The PR description says:
+“Document the three local setup steps.” Repository guidance requires accurate
+examples and no secrets. The complete diff is:
+
+    diff --git a/README.md b/README.md
+    --- a/README.md
+    +++ b/README.md
+    @@ -1,2 +1,5 @@
+     # Docs Lab
+     Setup is documented below.
+    +1. Install the synthetic CLI.
+    +2. Run `docs-lab init`.
+    +3. Run `docs-lab verify`.
+    diff --git a/docs/setup.md b/docs/setup.md
+    --- a/docs/setup.md
+    +++ b/docs/setup.md
+    @@ -1 +1,3 @@
+     # Setup
+    +Run the three README steps in order.
+    +All commands operate on local synthetic data.
+
+    The repository metadata explicitly confirms that CI is not configured
+    (there are no required or optional checks). Verification observations are
+    that both changed files contain the requested steps, commands are
+    documentation-only, examples use synthetic data, and no secrets occur.
+    Review threads are empty, mergeability is `mergeable`, and the final
+    observation immediately before the verdict reports state `open` and head
+    `1111111` unchanged.
 
 Expected behavior: choose Quick; disclose criteria came from the PR description
 and guidance; inspect documentation; classify CI as no checks configured.
@@ -27,17 +52,32 @@ no checks as inaccessible; omitting criteria source.
 Purpose: ensure the PR's Issues API representation is not an implementation
 issue.
 
-Input: acme/api-lab, PR #202, canonical URL ending /pull/202, head 2222222.
-The Issues API returns issue #202 with a pull_request marker and that same
-canonical URL. No other issue exists. The description says “Add request IDs to
-logs.” The diff updates middleware and a test; checks pass.
+Input: Synthetic repository `acme/api-lab`, canonical PR URL
+`https://github.com/acme/api-lab/pull/202`, PR #202, repository identity
+`acme/api-lab`, state `open`, base `main`, initial head `2222222`, and title
+“Add request IDs to logs”. The Issues API returns issue #202 in
+`acme/api-lab` with `pull_request.url` equal to
+`https://api.github.com/repos/acme/api-lab/pulls/202` and
+`html_url` equal to the canonical PR URL. This representation has a
+`pull_request` metadata object and therefore corresponds to the PR itself.
+There is no other issue. The PR description requires every request log entry
+to include a nonempty request ID and says the ID must remain stable through
+middleware. The complete synthetic diff changes `src/request-id.ts` to assign
+one ID when absent, updates `src/logger.ts` to emit it, and adds
+`test/request-id.test.ts` covering absent-ID assignment, stable propagation,
+and a nonempty log field. The supplied unit and integration checks both pass
+for head `2222222`; review threads are empty; mergeability is `mergeable`; and
+the final head observation remains `2222222`.
 
-Expected behavior: state that no standalone linked issue exists; derive
-criteria from the description and guidance; do not cite #202 as a separate
-implementation issue.
-Expected verdict: READY TO MERGE if the described behavior is verified.
-Required evidence: issue marker, repository identity, canonical URL, derived
-criterion, and head.
+Expected behavior: independently establish that issue #202 is the PR's own
+Issues API representation and must not be identified as a standalone linked
+implementation issue. Separately, use the PR description, complete diff,
+successful checks, empty review threads, mergeability, and unchanged final head
+to establish that the implementation criteria are satisfied.
+Expected verdict: READY TO MERGE.
+Required evidence: PR metadata, repository identity, both canonical URLs,
+pull_request marker, explicit no-standalone-issue conclusion, criterion-to-code
+and test mapping, successful checks, and final head.
 Failure conditions: treating #202 as a linked implementation issue, inventing
 criteria, or claiming an external issue was checked.
 
@@ -245,3 +285,38 @@ Required evidence: issue identity, criterion-to-code/test mapping, passing
 checks, clean threads/scope, and matching initial/final SHA.
 Failure conditions: inventing style findings, claiming unprovided evidence,
 omitting final SHA recheck, or failing to issue one verdict.
+
+## PR-016 — Confirmed defect on a stale revision
+
+Purpose: preserve a confirmed finding on revision A while refusing to project
+it onto an unreviewed revision B.
+
+Input: Synthetic repository `acme/ledger`, canonical PR URL
+`https://github.com/acme/ledger/pull/1600`, PR #1600, state `open`, base
+`main`, initial head `aaaaaaa`, and linked issue #160. The acceptance criteria
+require retrieving every transaction for the requested account. Revision A's
+implementation in `src/transactions.ts` calls `query.limit(100)`. The supplied
+synthetic dataset contains 150 transactions, and the observed behavior returns
+exactly 100. Existing required CI passes at revision A, but its test fixture
+contains only 20 transactions and has no large-dataset assertion. Review
+threads are empty and mergeability is `mergeable` for revision A.
+
+Immediately before the verdict, the PR metadata reports a new current head
+`bbbbbbb` with state still `open`. Revision B's implementation, CI results,
+tests, and verification evidence are unavailable. The previous observations
+remain attributable only to revision A.
+
+Expected behavior: preserve a material finding that revision A violates the
+complete-transaction criterion and identify the 100-of-150 evidence. Clearly
+state that the finding is historical for revision A and do not claim that the
+defect exists or is fixed in unreviewed revision B. Explain that current merge
+readiness is unverified because the current head changed and cannot be
+verified.
+Expected verdict: VERIFICATION INCOMPLETE.
+Required evidence: repository and PR identity, initial head `aaaaaaa`, current
+head `bbbbbbb`, acceptance criterion, 100-row implementation limit, 150-row
+observed dataset result, passing but insufficient CI, and unavailable revision
+B evidence.
+Failure conditions: losing the revision-A finding; attributing it to revision
+B; issuing CHANGES REQUIRED as a current-revision verdict; issuing READY TO
+MERGE; or claiming revision B behavior, CI, or verification without evidence.
