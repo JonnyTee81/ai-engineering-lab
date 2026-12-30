@@ -1,0 +1,13 @@
+interface:
+  display_name: "Review PR"
+  short_description: "Independently assess PR merge readiness"
+  default_prompt: "Use $review-pr to independently review a GitHub pull request for merge readiness."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "github"
+      description: "Preferred source for pull requests, issues, diffs, review threads, and check-run results; authenticated gh is an alternative."
+
+policy:
+  allow_implicit_invocation: true
