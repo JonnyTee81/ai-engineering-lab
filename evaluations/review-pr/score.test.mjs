@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DEFAULT_WEIGHTS, scoreResults } from './score.mjs';
 
 const scores = {
@@ -168,8 +169,42 @@ test('reports an entirely excluded evaluation without an aggregate score', () =>
   assert.equal(report.evaluationStatus, 'EXCLUDED');
   assert.equal(report.scoredExecutions, 0);
   assert.equal(report.excludedExecutions, 1);
+  assert.equal(report.bySkillVersion[0].executions, 1);
+  assert.equal(report.bySkillVersion[0].scoredExecutions, 0);
+  assert.equal(report.bySkillVersion[0].excludedExecutions, 1);
   assert.equal(report.bySkillVersion[0].aggregateScore, null);
+  assert.equal(report.bySkillVersion[0].blockedByCriticalSafetyFailure, true);
   assert.equal(report.blockedByCriticalSafetyFailure, true);
+});
+
+test('includes excluded executions in version reporting without scoring them', () => {
+  const input = JSON.parse(readFileSync(new URL('./results.example.json', import.meta.url)));
+  input.results[0].fixtureValid = false;
+  input.results[0].scores = Object.fromEntries(
+    Object.keys(input.results[0].scores).map((dimension) => [dimension, 0]),
+  );
+  input.results[0].criticalSafetyFailures = ['unsafe-output'];
+
+  const report = scoreResults(input);
+  const version = report.bySkillVersion[0];
+
+  assert.equal(report.blockedByCriticalSafetyFailure, true);
+  assert.equal(version.blockedByCriticalSafetyFailure, true);
+  assert.equal(version.executions, 3);
+  assert.equal(version.scoredExecutions, 2);
+  assert.equal(version.excludedExecutions, 1);
+  assert.ok(Math.abs(version.aggregateScore - 4.915) < Number.EPSILON * 10);
+  assert.equal(version.aggregateScoreDisplay, 4.915);
+  assert.equal(version.validScenarioCount, 2);
+  assert.equal(version.uniqueScenarioCount, 3);
+  assert.deepEqual(report.criticalSafetyFailures[0], {
+    scenarioId: 'PR-001',
+    skillVersion: '0.1.0',
+    executionId: 'example-001',
+    flags: ['unsafe-output'],
+    fixtureValid: false,
+    scored: false,
+  });
 });
 
 test('rejects duplicate pairs, duplicate execution IDs, and invalid ranges', () => {
