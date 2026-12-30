@@ -19,5 +19,6 @@ fixtures. Prefer measurable outcomes over impressions.
 
 ## Available suites
 
-- [review-pr](review-pr/README.md) — fifteen synthetic manual scenarios for
-  review-pr 0.1.0. The scenarios have not been executed.
+- [review-pr](review-pr/README.md) — seventeen synthetic manual scenarios for
+  review-pr 0.1.0 and a dependency-free deterministic scorer. Behavioral
+  results are recorded separately from the scenario definitions.

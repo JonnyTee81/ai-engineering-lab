@@ -4,9 +4,10 @@ Version 0.1.0. This is a read-only, evidence-based GitHub pull-request review
 procedure for engineers and reviewers assessing merge readiness.
 
 The original skill was developed through a personal AI-assisted engineering
-workflow using ChatGPT and Codex. The author authorized adapting it in this
-MIT-licensed repository. This candidate is version-controlled locally on its
-feature branch; it is not installed, released, or behaviorally evaluated.
+workflow using ChatGPT and Codex. The maintainer authorized adapting that
+original skill in this MIT-licensed repository. This candidate is
+version-controlled locally on its feature branch; it is not installed,
+released, or behaviorally evaluated.
 
 ## Invocation
 
@@ -21,7 +22,9 @@ Number-only invocation requires an unambiguous active repository.
 
 Required: access to the target PR, repository metadata, and enough evidence to
 verify the reviewed head. The skill prefers the GitHub integration and supports
-authenticated gh as an alternative; both are not required.
+authenticated gh as an alternative; both are not required. This documents
+capability compatibility; CLI-only runtime compatibility has not been
+independently tested here.
 
 Optional capabilities include local tests, a browser, screenshots, and isolated
 test environments. Optional tooling is selected by review risk and does not
