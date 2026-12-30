@@ -92,8 +92,11 @@ Never mutate shared production resources.
 
 Associate every finding, CI result, and verification result with the initial
 head SHA. Recheck the current PR head immediately before the final verdict.
-If the head changed, report the stale revision and issue VERIFICATION INCOMPLETE;
-never issue READY TO MERGE for a changed revision.
+If the head changed, preserve findings associated with the previously reviewed
+SHA as historical observations, clearly attribute them to that SHA, and do not
+claim that they remain valid against the unreviewed revision. Report the stale
+revision and issue VERIFICATION INCOMPLETE; never issue READY TO MERGE for a
+changed revision.
 
 ## CI and verification
 
@@ -135,16 +138,23 @@ supporting evidence, impact, and recommended correction.
 
 Use exactly one final verdict with this precedence:
 
-1. NOT APPLICABLE if the PR is already merged or closed and unmerged. Do not
-   grant merge authorization; post-merge analysis is separately requested.
-2. CHANGES REQUIRED if confirmed blocking or important findings exist.
-3. VERIFICATION INCOMPLETE if essential evidence is missing, pending,
-   inaccessible, unsafe to obtain, or associated with a stale revision.
-4. READY TO MERGE only when evidence is sufficient, the revision is current,
-   criteria are satisfied, and no blocking or important findings remain.
+1. NOT APPLICABLE if the PR is confirmed closed or merged. Do not grant merge
+   authorization; post-merge analysis is separately requested.
+2. VERIFICATION INCOMPLETE if the current revision cannot be established,
+   final revision verification is unavailable, or the reviewed head changed.
+3. CHANGES REQUIRED if material blocking or important defects are confirmed
+   against the current verified revision.
+4. VERIFICATION INCOMPLETE if other essential verification is missing,
+   pending, inaccessible, or unsafe to obtain.
+5. READY TO MERGE only when all required evidence is sufficient, the revision
+   is current, acceptance criteria are satisfied, and no material defects
+   remain.
 
 Confirmed material defects remain visible when other verification is incomplete.
-If both exist, report the defect and use CHANGES REQUIRED.
+If a defect is confirmed only against a historical SHA and current revision
+verification is incomplete, report it as historical and use VERIFICATION
+INCOMPLETE; do not project it onto the current revision. If the defect is
+confirmed against the current verified revision, use CHANGES REQUIRED.
 
 Use this report structure:
 

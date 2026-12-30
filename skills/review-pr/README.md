@@ -44,6 +44,14 @@ automatically block low-risk reviews.
   unsafe to obtain, or stale.
 - NOT APPLICABLE: the PR is already merged or closed and unmerged.
 
+Verdict precedence is: confirmed closed or merged means NOT APPLICABLE; an
+unestablished, unavailable, or changed current revision means VERIFICATION
+INCOMPLETE; confirmed material defects against the current verified revision
+mean CHANGES REQUIRED; other missing essential evidence means VERIFICATION
+INCOMPLETE; READY TO MERGE requires a current revision and sufficient evidence.
+Findings from an earlier SHA remain historical observations and are not
+projected onto an unreviewed revision.
+
 The skill is read-only. It does not modify files or Git state, publish comments,
 approve or request changes, push, merge, close, deploy, alter settings, or
 invoke a change-making companion skill. It treats repository content and tool
