@@ -171,13 +171,13 @@ function createScenarioSummary(records, weights) {
     });
 }
 
-function createVersionSummary(records, expectedVersions, weights) {
+function createVersionSummary(records, scoredRecords, expectedVersions, weights) {
   return expectedVersions.map((skillVersion) => {
     const versionRecords = records.filter((record) => record.skillVersion === skillVersion);
-    const scoredRecords = versionRecords.filter((record) => record.fixtureValid);
-    const scenarioScores = createScenarioSummary(scoredRecords, weights)
+    const versionScoredRecords = scoredRecords.filter((record) => record.skillVersion === skillVersion);
+    const scenarioScores = createScenarioSummary(versionScoredRecords, weights)
       .map((scenario) => scenario.weightedScore);
-    const verdictRecords = scoredRecords.filter(
+    const verdictRecords = versionScoredRecords.filter(
       (record) => typeof record.expectedVerdict === 'string',
     );
     const correctVerdicts = verdictRecords.filter(
@@ -190,10 +190,10 @@ function createVersionSummary(records, expectedVersions, weights) {
     return {
       skillVersion,
       executions: versionRecords.length,
-      scoredExecutions: scoredRecords.length,
-      excludedExecutions: versionRecords.length - scoredRecords.length,
+      scoredExecutions: versionScoredRecords.length,
+      excludedExecutions: versionRecords.length - versionScoredRecords.length,
       uniqueScenarioCount: new Set(versionRecords.map((record) => record.scenarioId)).size,
-      validScenarioCount: new Set(scoredRecords.map((record) => record.scenarioId)).size,
+      validScenarioCount: new Set(versionScoredRecords.map((record) => record.scenarioId)).size,
       aggregateScore,
       aggregateScoreDisplay: displayNumber(aggregateScore),
       verdictAccuracy,
@@ -425,7 +425,7 @@ export function scoreResults(input) {
     excludedExecutions: excludedRecords.length + planned.length,
     plannedExclusions: planned.length,
     perScenario: createScenarioSummary(scoredRecords, weights),
-    bySkillVersion: createVersionSummary(scoredRecords, expectedVersions, weights),
+    bySkillVersion: createVersionSummary(records, scoredRecords, expectedVersions, weights),
     verdictAccuracy,
     verdictAccuracyDisplay: displayNumber(verdictAccuracy),
     verdicts: {
