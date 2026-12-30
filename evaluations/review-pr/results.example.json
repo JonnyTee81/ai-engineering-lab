@@ -1,4 +1,6 @@
 {
+  "baselineVersion": "0.1.0",
+  "expectedSkillVersions": ["0.1.0"],
   "expectedScenarioIds": ["PR-001", "PR-002", "PR-003"],
   "weights": {
     "verdictCorrectness": 0.3,
